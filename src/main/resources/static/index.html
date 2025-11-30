@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reserva de Veículos</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Roboto:wght@700&family=Science+Gothic&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- =========================================
+     TELA 1: HOME (PÁGINA INICIAL)
+========================================== -->
+<section id="tela-inicial">
+    <header class="navbar">
+        <div class="logo">RESERVA DE VEÍCULOS</div>
+        <div class="nav-actions">
+            <div class="login-wrapper">
+                <div class="login-container">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D49600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <span class="btn-text">Entrar</span>
+                </div>
+
+                <!-- Menu Dropdown -->
+                <div class="dropdown-menu">
+                    <!-- Visitantes -->
+                    <div id="menu-cadastre" class="dropdown-item" onclick="abrirModalAuth('cadastro')">Cadastre-se</div>
+                    <div id="menu-div-1" class="dropdown-divider"></div>
+                    <div id="menu-entrar" class="dropdown-item" onclick="abrirModalAuth('login')">Entrar</div>
+
+                    <!-- Logados -->
+                    <div id="menu-reservas" class="dropdown-item hidden" onclick="abrirMinhasReservas()">Minhas Reservas</div>
+                    <div id="menu-div-2" class="dropdown-divider hidden"></div>
+                    <div id="menu-sair" class="dropdown-item hidden" onclick="logout()">Sair</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container-home">
+        <div class="card-btn" onclick="abrirVeiculos()">
+            <img src="imagens/estoque.png" alt="Ver Veículos" class="card-img">
+            <div class="card-footer-home">
+                <h2>Ver veículos disponíveis</h2>
+            </div>
+        </div>
+
+        <div class="card-btn" onclick="abrirCadastro()">
+            <img src="imagens/cadastro.png" alt="Cadastrar Veículo" class="card-img">
+            <div class="card-footer-home">
+                <h2>Cadastrar Novo Veículo</h2>
+            </div>
+        </div>
+    </main>
+</section>
+
+<!-- =========================================
+     TELA 2: VITRINE (LISTAGEM)
+========================================== -->
+<section id="tela-veiculos" class="hidden">
+    <header class="navbar">
+        <div class="logo">RESERVA DE VEÍCULOS</div>
+        <div class="btn-voltar" onclick="voltarHome()">
+            <div class="icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D49600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19L5 12L12 5"/></svg>
+            </div>
+            <span>Voltar ao Menu Principal</span>
+        </div>
+    </header>
+
+    <main class="container-veiculos">
+        <div class="filter-tabs">
+            <div class="tab active" onclick="filtrarTipo('carros', this)">Carros Disponíveis</div>
+            <div class="tab" onclick="filtrarTipo('motos', this)">Motocicletas Disponíveis</div>
+        </div>
+
+        <!-- Listas preenchidas pelo JavaScript -->
+        <div id="lista-carros" class="vehicle-grid"></div>
+        <div id="lista-motos" class="vehicle-grid hidden"></div>
+    </main>
+</section>
+
+<!-- =========================================
+     TELA 3: MINHAS RESERVAS
+========================================== -->
+<section id="tela-reservas" class="hidden">
+    <header class="navbar">
+        <div class="logo">MINHAS RESERVAS</div>
+        <div class="btn-voltar" onclick="voltarHome()">
+            <div class="icon-box"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D49600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19L5 12L12 5"/></svg></div>
+            <span>Voltar ao Menu Principal</span>
+        </div>
+    </header>
+    <main class="container-veiculos">
+        <div id="lista-minhas-reservas" class="vehicle-grid"></div>
+        <div id="aviso-sem-reservas" class="hidden" style="text-align: center; color: #959595; font-size: 24px; margin-top: 50px;">
+            Você ainda não possui reservas.
+        </div>
+    </main>
+</section>
+
+<!-- =========================================
+     TELA 4: ADMINISTRAÇÃO (CRUD)
+========================================== -->
+<section id="tela-gerenciar" class="hidden">
+    <header class="navbar">
+        <div class="logo">ADMINISTRAÇÃO</div>
+        <div class="btn-voltar" onclick="voltarHome()">
+            <div class="icon-box">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D49600" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M12 19L5 12L12 5"/></svg>
+            </div>
+            <span>Voltar ao Menu Principal</span>
+        </div>
+    </header>
+
+    <main class="container-cadastro">
+        <div class="action-tabs">
+            <div class="action-tab active" onclick="setMode('cadastrar', this)">Cadastrar</div>
+            <div class="action-tab" onclick="setMode('atualizar', this)">Atualizar</div>
+            <div class="action-tab" onclick="setMode('excluir', this)">Excluir</div>
+            <div class="action-tab" onclick="setMode('estoque', this)">Estoque</div>
+        </div>
+
+        <div class="type-selector">
+            <button type="button" class="btn-type active" onclick="setType('carro', this)">Carro</button>
+            <button type="button" class="btn-type" onclick="setType('moto', this)">Moto</button>
+        </div>
+
+        <!-- Formulário CRUD -->
+        <form class="form-grid" id="form-veiculo">
+            <div class="input-group full-width hidden" id="group-id">
+                <label>ID do Veículo</label>
+                <input type="text" id="id-veiculo" placeholder="Digite o ID e aperte Enter..." onchange="buscarParaEditar()">
+            </div>
+
+            <div class="form-column">
+                <div class="input-group"><label>Modelo</label><input type="text" id="modelo" placeholder="Ex: Corolla XEi"></div>
+                <div class="input-group"><label>Ano</label><input type="number" id="ano" placeholder="Ex: 2024"></div>
+                <div class="input-group"><label>Cor</label><input type="text" id="cor" placeholder="Ex: Prata"></div>
+
+                <!-- Específico Carro -->
+                <div id="spec-carro-1">
+                    <div class="input-group">
+                        <label>Número de Portas</label>
+                        <select id="portas">
+                            <option value="2">2 Portas</option>
+                            <option value="4" selected>4 Portas</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Específico Moto -->
+                <div id="spec-moto-1" class="hidden">
+                    <div class="input-group">
+                        <label>Cilindradas (cc)</label>
+                        <input type="number" id="cilindradas" placeholder="Ex: 500">
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-column">
+                <div class="input-group"><label>Marca</label><input type="text" id="marca" placeholder="Ex: Toyota"></div>
+                <div class="input-group"><label>Valor (R$)</label><input type="number" id="valor" placeholder="Ex: 150000"></div>
+                <div class="input-group"><label>Quilometragem</label><input type="number" id="km" placeholder="Ex: 0"></div>
+
+                <!-- Específico Carro -->
+                <div id="spec-carro-2">
+                    <div class="input-group">
+                        <label>Tipo de Combustível</label>
+                        <select id="combustivel">
+                            <option value="Flex" selected>Flex</option>
+                            <option value="Gasolina">Gasolina</option>
+                            <option value="Etanol">Etanol</option>
+                            <option value="Diesel">Diesel</option>
+                            <option value="Elétrico">Elétrico</option>
+                        </select>
+                    </div>
+                </div>
+                <!-- Específico Moto -->
+                <div id="spec-moto-2" class="hidden">
+                    <div class="input-group">
+                        <label>Altura do Assento (cm)</label>
+                        <input type="number" id="altura" placeholder="Ex: 85">
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" id="btn-acao" class="btn-submit" onclick="processarFormulario()">Confirmar Cadastro</button>
+        </form>
+
+        <!-- Painel de Estoque -->
+        <div id="painel-estoque" class="hidden" style="text-align: center; margin-top: 20px;">
+            <h2 style="margin-bottom: 20px;">Consultar Estoque</h2>
+            <div style="display: flex; gap: 20px; justify-content: center; margin-bottom: 30px;">
+                <div class="input-group full-width" style="max-width: 500px;">
+                    <label>Buscar (Marca, Modelo ou Cor)</label>
+                    <input type="text" id="consulta-termo" placeholder="Ex: Corolla, Prata...">
+                </div>
+                <button type="button" class="btn-submit" onclick="verificarEstoqueAdmin()"
+                        style="width: 150px; height: 50px; font-size: 20px; margin-top: 36px; margin-left: 0;">
+                    Buscar
+                </button>
+            </div>
+
+            <div id="tabela-estoque-container" class="hidden" style="margin-top: 20px;">
+                <h3 style="color: #959595; margin-bottom: 15px; text-align: left;">
+                    Resultados encontrados: <span id="qtd-estoque" style="color: #D49600;">0</span>
+                </h3>
+                <table class="tabela-estoque">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Modelo</th>
+                        <th>Marca</th>
+                        <th>Cor</th>
+                        <th>Ano</th>
+                        <th>Valor</th>
+                        <th>Ações</th>
+                    </tr>
+                    </thead>
+                    <tbody id="lista-estoque-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</section>
+
+<!-- =========================================
+     MODAIS (POPUPS)
+========================================== -->
+
+<!-- Modal Detalhes -->
+<div id="modal-detalhes" class="modal-overlay hidden" onclick="fecharDetalhes(event)">
+    <div class="modal-box detalhes-box" onclick="event.stopPropagation()">
+        <span class="close-btn" onclick="fecharDetalhes()">&times;</span>
+
+        <div class="detalhes-info">
+            <div class="detalhes-header">
+                <h3 id="det-marca">MARCA</h3>
+                <h2 id="det-modelo">Modelo do Veículo</h2>
+                <div class="price-tag" id="det-valor">R$ 0,00</div>
+            </div>
+
+            <div class="specs-list">
+                <p><strong>Ano:</strong> <span id="det-ano">0000</span></p>
+                <p><strong>Cor:</strong> <span id="det-cor">Cor</span></p>
+                <p><strong>Quilometragem:</strong> <span id="det-km">0 km</span></p>
+
+                <p id="group-portas"><strong>Portas:</strong> <span id="det-portas">4</span></p>
+                <p id="group-combustivel"><strong>Combustível:</strong> <span id="det-combustivel">Flex</span></p>
+                <p id="group-cilindradas" class="hidden"><strong>Cilindradas:</strong> <span id="det-cc">0</span></p>
+            </div>
+
+            <button class="btn-modal" onclick="reservarVeiculoAtual()">Reservar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Login/Cadastro -->
+<div id="modal-auth" class="modal-overlay hidden" onclick="fecharModalAuth(event)">
+    <div class="modal-box" onclick="event.stopPropagation()">
+        <h2 id="modal-title" class="modal-title">Entrar</h2>
+
+        <div class="modal-form" style="width: 100%; display: flex; flex-direction: column; gap: 20px;">
+            <div class="input-auth-group">
+                <label>Usuário</label>
+                <input type="text" id="auth-login" class="input-auth">
+            </div>
+
+            <div class="input-auth-group">
+                <label>Senha</label>
+                <div class="password-wrapper">
+                    <input type="password" id="auth-senha" class="input-auth">
+                    <button type="button" class="btn-show-pass" onclick="toggleSenha('auth-senha')" title="Ver senha">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div id="area-admin-check" class="hidden">
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                    <input type="checkbox" id="check-admin" onchange="toggleInputCodigo()">
+                    <label for="check-admin" style="cursor: pointer; font-size: 16px;">Sou Administrador</label>
+                </div>
+
+                <div id="box-codigo" class="hidden">
+                    <label style="font-size: 14px; color: #D49600; font-weight: 600; margin-bottom: 5px; display: block;">Código de Administrador</label>
+                    <input type="password" id="auth-codigo-adm" class="input-auth" placeholder="Digite o código...">
+                </div>
+            </div>
+
+            <button type="button" id="btn-auth-confirm" class="btn-modal" onclick="processarAuth()">Entrar</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Aviso Acesso Negado -->
+<div id="modal-aviso" class="modal-overlay hidden" style="z-index: 3000;">
+    <div class="modal-box" style="text-align: center; width: 400px; padding: 40px;">
+        <div style="width: 80px; height: 80px; border: 4px solid #D49600; border-radius: 50%;
+                    display: flex; align-items: center; justify-content: center; margin: 0 auto 30px auto;">
+            <span style="font-size: 50px; color: #D49600; font-weight: bold;">!</span>
+        </div>
+        <p style="font-size: 20px; color: #2A2A2A; margin-bottom: 40px;">
+            Para cadastrar um carro<br>você deve ser administrador
+        </p>
+        <button class="btn-modal" onclick="document.getElementById('modal-aviso').classList.add('hidden')">Ok</button>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
